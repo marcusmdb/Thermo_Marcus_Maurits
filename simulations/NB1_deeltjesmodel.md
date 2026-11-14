@@ -36,7 +36,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Beginwaarden
-dt = 0.01                  #s
+dt = 0.1                  #s
 t_e = 10              #s
 N = int(t_e/dt)+1
 t = np.arange(0,t_e+dt,dt) #s
@@ -81,7 +81,7 @@ Maak het tijdsinterval $dt$ groter en vergelijk de afgelegde weg in de tien seco
 
 # Beginwaarden
 dt1 = 1                  #s
-dt2 = 0.01
+dt2 = 0.1
 t_e = 10              #s
 N1 = int(t_e/dt1)+1
 N2 = int(t_e/dt2)+1
@@ -124,10 +124,10 @@ plt.figure(dpi=300)
 plt.xlabel('$t$(s)')
 plt.ylabel('$x$(m)')
 
-plt.plot(t1,x_1_1,'r-', markersize=1, label='fietser 1 model 1')
-plt.plot(t2, x_1_2, 'r--', markersize=1, label='fietser 1 model 2')
-plt.plot(t1,x_2_1,'b-', markersize=1, label='fietser 2 model 1')
-plt.plot(t2,x_2_2,'b--', markersize=1, label='fietser 2 model 2')
+plt.plot(t1,x_1_1,'r-', markersize=1, label='fietser 1 dt=1')
+plt.plot(t2, x_1_2, 'r--', markersize=1, label='fietser 1 dt=0.1')
+plt.plot(t1,x_2_1,'b-', markersize=1, label='fietser 2 dt=1')
+plt.plot(t2,x_2_2,'b--', markersize=1, label='fietser 2 dt=0.1')
 plt.legend()
 plt.show()
 
@@ -137,7 +137,8 @@ plt.show()
 <!-- Jouw antwoord hier  -->
 
 ```python
-%reset -f  #clears memory as we don't need it further down 
+%reset -f  
+#clears memory as we don't need it further down 
 ```
 
 ## Naar een deeltjesmodel
