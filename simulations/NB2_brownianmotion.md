@@ -48,7 +48,17 @@ Als model gaan we uit van een deel van het volume van een fietsband die onder ee
 ```
 
 ```{solution} ex-recap-1
-### YOUR CODE HERE ###
+R = 8.314\
+T = 293\
+p = 1e6\
+N_A = 6.022e23
+
+V_molecuul = (R*T/p)/N_A\
+V_Molecuul = 4.05e-27
+
+a = V_molecule**(1/3)\
+a = 1.6e-9 m
+
 ```
 
 De simulatie die we gaan maken bevat maar twee dimensies. We kunnen het oppervlak per deeltje in deze simulatie daarom kiezen als het zojuist berekende $V_\text{molecuul}^{2/3}$.
@@ -68,7 +78,12 @@ Ook deze heb je hierna nodig.
 ```
 
 ```{solution} ex-recap-2
-### YOUR CODE HERE ###
+k_B = 1.380649e-23  \
+f = 2\
+deeltjes zullen lucht zijn, dus vooral N_2, M = 28e-3 kg/mol \
+m = M/N_A = 4.65e-26 kg \
+v = sqrt(2 × k_B × T / m)\
+v = 4e2 m/s
 ```
 
 ```{exercise} Radius
@@ -183,8 +198,8 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 ```
 
 ```{solution} ex-recap-5
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+Dit staat duidelijk aangegeven in de code: de x-snelheid zit tussen -V_0 en V_0 in, en de y-snelheid maakt het af zodat de totale snelheid V_0 is: sqrt(vx^2+sqrt(V_0^2-vx^2)^2) = sqrt(V_0^2) = V_0\
+Positie is ook duidelijk uniform verdeeld want je pact een random.uniform over de gehele lengte en breedte van de doos, waarbij je de radius ervan 
 ```
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
@@ -209,8 +224,7 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```
 
 ```{solution} ex-recap-6
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+Hij checkt elke collision maar 1 keer
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
@@ -318,11 +332,13 @@ energy_tot = []
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
-    ### YOUR CODE HERE ###
+    energy=0
+    for p in particles:
+        energy+=p.kin_energy
+    energy_tot.append(energy)
+    
 
-# plot de figuur van de kinetische energie als functie van de tijd. 
-### YOUR CODE HERE ###
+plt.plot(enumerate(energy_tot), '.')
 ```
 
 ```{exercise} 
