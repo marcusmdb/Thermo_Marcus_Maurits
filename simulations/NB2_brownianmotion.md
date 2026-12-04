@@ -91,13 +91,13 @@ v = 4e2 m/s
 In de python cell hieronder staan enkele waarden gegeven. Het aantal deeltjes $N=40$ is beperkt, dit om de rekentijd van het model te beperken. 
 ```
 
-```{solution} ex-recap-3
-### YOUR CODE HERE ###
-```
-
 ```{exercise} DT
 :label: ex-recap-4
-Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlijk is dat een botsing gemist wordt? Zet in het groene commentaar bij elke constante in welk eenheid deze wordt weergegeven.
+Bekijk de waarde van `DT`. Hoe zorgt deze waarde ervoor dat het onwaarschijnlijk is dat een botsing gemist wordt? Zet in het groene commentaar bij elke constante in welk eenheid deze wordt weergegeven.
+```
+
+```{solution} ex-recap-4
+Op de snelheid waarmee de deeltjes in het begin bewegen, kan er maximaal tussen 2 tijdstappen v_rel*dt = x afstand zitten. V_rel is in het begin maximaal 2*V_0. Een botsing wordt niet gedetecteerd als x > 4*radius, aangezien een geheel deeltje volledig de overlap met het andere deeltje moet overslaan. Omschrijven geeft dt = x/2V_0, dus dt < 2*radius/V_0. De gekozen 0.1*Radius/V_0 is nog 20 keer kleiner, dus pas als de relatieve snelheid tussen beide deeltjes vertwintigvoudigt, zal het net aan mogelijk zijn om de botsing te missen. 
 ```
 
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
@@ -337,8 +337,14 @@ for i in range(100):
         energy+=p.kin_energy
     energy_tot.append(energy)
     
+t = np.arange(len(energy_tot)) * DT   # tijdstip van elke stap
 
-plt.plot(enumerate(energy_tot), '.')
+plt.figure()
+plt.plot(t, energy_tot-energy_tot[0], '.', label='Totale energie')
+plt.xlabel('Tijd (s)')
+plt.ylabel('Energie (J)')
+plt.legend()
+plt.show()
 ```
 
 ```{exercise} 
@@ -347,8 +353,7 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 ```
 
 ```{solution} ex-recap-8
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+Door het verschil met de 1e index te plotten is te zien dat het verschil varieert van -4e-15 tot +4e15. Erg klein dus
 ```
 
 
@@ -474,7 +479,7 @@ import matplotlib.pyplot as plt
 
 class ParticleClass:
     # Het maken van het deeltje
-    def __init__(self, m, v, r, R, c):
+    def __init__(self, m, v, r, R, c): # massa, snelheid, positie, straal, kleur
         self.m = m                         
         self.v = np.array(v, dtype=float)  
         self.r = np.array(r, dtype=float)  
@@ -536,7 +541,7 @@ Voeg voor deze regel goede metadata toe.
 ```
 
 ```{solution} ex-brownian-1
-### YOUR CODE HERE ###
+In de laatste regel wordt het (20x) zwaardere deeltje (pollen) toegevoegd, in een rode kleur, zonder snelheid, in het midden van de doos
 ```
 
 
@@ -548,7 +553,7 @@ Hieronder staat dit weergegeven.
 
 ```python
 # Inspecteren van beginsituatie
-plt.figure()
+plt.figure(figsize=(6,6))
 
 plt.xlabel('x')
 plt.ylabel('y')
@@ -559,9 +564,9 @@ plt.ylim(-Box_length_0,Box_length_0)
 
 for particle, particle_object in enumerate(particles):
     plt.plot(particle_object.r[0],particle_object.r[1],color=particle_object.c,marker='.')
-    # plt.arrow(particle_object.r[0],particle_object.r[1], 
-    #           particle_object.v[0],particle_object.v[1], 
-    #           head_width=0.05, head_length=0.1, color='red')
+    plt.arrow(particle_object.r[0],particle_object.r[1], 
+               particle_object.v[0],particle_object.v[1], 
+               head_width=0.05, head_length=0.1, color='red')
 plt.show()
 
 ```
@@ -575,7 +580,8 @@ Hoe wordt er voor gezorgd dat de snelheid van elk deeltje gelijk is?
 ```
 
 ```{solution} ex-brownian-2
-### YOUR CODE HERE ###
+a) Het voegt snelheidspijlen toe voor elk deeltje\
+b) Exact dezelfde reden als vorige keer? 
 ```
 
 We gaan nu de functies van de simulatie weer aanroepen:
@@ -605,14 +611,15 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
     p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
 
 def handle_collisions(particles):
-    ### YOUR CODE HERE ###
+    counter = 0
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
     num_particles = len(particles)
     for i in range(num_particles):
         for j in range(i+1, num_particles):
             if collide_detection(particles[i], particles[j]):
                 particle_collision(particles[i], particles[j])
-                ### YOUR CODE HERE ###
+                counter+=1
+    return counter
 
 ```
 
@@ -652,13 +659,14 @@ plt.show()
 ```python editable=true slideshow={"slide_type": ""} tags=["remove-input", "remove-output"]
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
-from IPython.display import HTML
+from IPython.display import HTML, Image
 from matplotlib.animation import FFMpegWriter
 
 
 # ---- tracking arrays ----
 track_x, track_y = [], []          # zwaar deeltje (bijv. particles[N-1])
 track_x2, track_y2 = [], []        # tweede deeltje (bijv. particles[0])
+track_x3, track_y3 = [], []        # tweede deeltje (bijv. particles[0])
 botsingen = []
 
 # ---- figure setup ----
@@ -670,23 +678,27 @@ ax.set_ylim(-Box_size_0/2, Box_size_0/2)
 ax.set_aspect('equal')
 
 # alle deeltjes als rode punten
-dots, = ax.plot([], [], 'ro', ms=18)
+dots, = ax.plot([], [], 'ro', ms=25)
 
 # de twee deeltjes extra benadrukken
-heavy_dot, = ax.plot([], [], 'ko', ms=20)   # zwaar
-light_dot, = ax.plot([], [], 'bo', ms=18)   # tweede (blauw)
+heavy_dot, = ax.plot([], [], 'ko', ms=25)   # zwaar
+light_dot, = ax.plot([], [], 'bo', ms=25)   # tweede (blauw)
+light_dot2, = ax.plot([],[],'go', ms=25) # derde (groen)
 
 # ---- NIEUW: lijnen voor de paden ----
 heavy_path, = ax.plot([], [], 'k-', lw=1, alpha=0.8)
 light_path, = ax.plot([], [], 'b-', lw=1, alpha=0.8)
+light_path2, = ax.plot([],[], 'g-', lw=1, alpha=0.8)
 
 def init():
     dots.set_data([], [])
     heavy_dot.set_data([], [])
     light_dot.set_data([], [])
+    light_dot2.set_data([],[])
     heavy_path.set_data([], [])
     light_path.set_data([], [])
-    return dots, heavy_dot, light_dot, heavy_path, light_path
+    light_path2.set_data([],[])
+    return dots, heavy_dot, light_dot, light_dot2, heavy_path, light_path, light_path2
 
 def update(frame):
     counter = 0
@@ -695,7 +707,7 @@ def update(frame):
         p.update_position()
         p.boxcollision()
 
-    handle_collisions(particles)
+    counter += handle_collisions(particles)
 
     botsingen.append(counter)
 
@@ -706,23 +718,29 @@ def update(frame):
     track_x2.append(particles[0].r[0])
     track_y2.append(particles[0].r[1])
 
+    track_x3.append(particles[1].r[0])
+    track_y3.append(particles[1].r[1])
+
     # ---- update alle deeltjes ----
     xs = [p.r[0] for p in particles]
     ys = [p.r[1] for p in particles]
     dots.set_data(xs, ys)
 
-    # ---- update de 2 highlights ----
+    # ---- update de 3 highlights ----
     heavy_dot.set_data([track_x[-1]], [track_y[-1]])
     light_dot.set_data([track_x2[-1]], [track_y2[-1]])
+    light_dot2.set_data([track_x3[-1]], [track_y3[-1]])
+    
 
     # ---- NIEUW: update de paden ----
     heavy_path.set_data(track_x, track_y)
     light_path.set_data(track_x2, track_y2)
+    light_path2.set_data(track_x3, track_y3)
 
-    return dots, heavy_dot, light_dot, heavy_path, light_path
+    return dots, heavy_dot, light_dot, light_dot2, heavy_path, light_path, light_path2
 
 ani = FuncAnimation(fig, update, frames=400, init_func=init, blit=True, interval=50)
-HTML(ani.to_jshtml())
+#HTML(ani.to_jshtml())
 
 
 # writer = FFMpegWriter(
@@ -733,6 +751,9 @@ HTML(ani.to_jshtml())
 
 # ani.save("deeltjes_hd.mp4", writer=writer, dpi=200)
 ani.save("deeltjes.gif", writer="pillow", fps=20)
+plt.close(fig)                                      # geen extra stilstaand plaatje
+
+Image(filename="deeltjes.gif")   # toont de opgeslagen GIF in het notebook
 ```
 
 ```{exercise} Brownian motion in beeld
@@ -744,7 +765,10 @@ ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
 ```{solution} ex-brownian-3
-### YOUR CODE HERE ###
+De markersizes waren duidelijk anders dan de radius waarmee botsingen berekend werden. Verder leken de botsingen goed te werken.\
+Als er met een 2e tracking een derde bedoeld werd, heb ik dat nu gedaan.\
+Het zware deeltje heeft een veel korter pad en minder beweging. Zijn pad is ook rechter en minder variabel t.o.v. de lichte deeltjes.\
+Elke simulatie is compleet anders maar de bovengenoemde observatie blijft gelden.
 ```
 
 
@@ -758,7 +782,10 @@ Plot hieronder het aantal botsingen als functie van de tijd.
 ```
 
 ```python
-### YOUR CODE HERE ###
+t = np.arange(len(botsingen)) * dt   # tijdstip van elke stap
+plt.plot(t, botsingen)
+plt.figure()
+plt.plot(t, np.cumsum(botsingen))
 ```
 
 ```{warning} 🌶 Let op!

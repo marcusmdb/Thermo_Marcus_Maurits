@@ -361,6 +361,7 @@ print("Langzaam kostte ", lengte1, "seconde!")
 print("Snel kostte ", lengte2, "seconde!")
 korter = lengte1/lengte2
 print("Dit was ", korter, "keer zo snel!")
+korter2f = round(korter, 2)
 ```
 
 Idealiter draaien we de bovenstaande code een aantal keer zodat we een goede schatting hebben van de rekentijd.
@@ -379,7 +380,7 @@ Met de MyST extentie in jupyterlab kun je gebruik maken van [eval](https://mystm
 ```
 
 ```{solution} ex-intro-3
-De runtime is {eval}`korter` korter.
+De runtime is {eval}`korter2f` keer korter.
 ```
 
 ```python
@@ -869,7 +870,13 @@ Nu je een beetje weet hoe een numeriek model werkt, hoe je boundaries kunt opgev
 ```
 
 ```{solution} ex-deeltjes_10
-Jouw antwoord.
+1. Botsing als de afstand tussen de deeltjes kleiner is dan 2R, dus: d(r_1, r_2) <= 2R
+
+2. sqrt((r_1[0]-r_2[0])**2+(r_1[1]-r_2[1])**2) <= 2R
+
+3. Gedaan
+
+4.  
 ```
 
 ```python tags=["NB1_botsingsvoorwaarde"]
@@ -898,71 +905,50 @@ class ParticleClass:
 dt = 0.1         # time step
 num_steps = 200  # number of time steps
 
-particleA = ParticleClass(m=1.0, v=[2.5, 0], r=[-2.0, 0.0],R=0.45)  
-particleB = ParticleClass(m=1.0, v=[-1, 0], r=[0.0, 0.0],R=0.45)  
+particles = [
+    ParticleClass(m=1.0, v=[2.5, 0], r=[-2.0, 0.0], R=0.45),
+    ParticleClass(m=1.0, v=[-1.0, 0], r=[0.0, 0.0], R=0.45)
+]
 
-track_x = []
-track_y = []
-
+track = [[], []]
 
 # Creer de plot
-
 fig, ax = plt.subplots()
+ax.set(xlim=(-10, 10), ylim=(-10, 10), aspect='equal', title="Particle Animation", xlabel="x", ylabel="y")
 
-ax.set_xlim(-10, 10)
-ax.set_ylim(-10, 10)
-ax.set_aspect('equal')
-ax.set_title("Particle Animation")
-ax.set_xlabel("x")
-ax.set_ylabel("y")
-track_line, = ax.plot([], [], 'r--', linewidth=1)  
+track_line, = ax.plot([], [], 'r--', linewidth=1)
+dots = [ax.plot([], [], c, markersize=10)[0] for c in ('ro', 'bo')]
 
-# Toon het deeltje als een rode stip
-dot, = ax.plot([], [], 'ro', markersize=10); # semicolon to suppress output
-dotA, = ax.plot([], [], 'ro', markersize=10)
-dotB, = ax.plot([], [], 'bo', markersize=10)
-
-# Initaliseren voor de animatie
+# Initialiseren voor de animatie
 def init():
-    dot.set_data([], [])
-    return dot,
+    [a.set_data([],[]) for a in (*dots, track_line)]
+    return [*dots, track_line]
 
 # Updaten van de functie per frame
 def update(frame):
-    particleA.update_position()
-    particleB.update_position()
+    [p.update_position() for p in particles]
 
-    track_x.append(particleA.r[0])
-    track_y.append(particleA.r[1])
-    track_line.set_data(track_x, track_y)
+    [t.append(pos) for t, pos in zip(track, particles[0].r)]
+    track_line.set_data(*track)
     
-    dotA.set_data([particleA.r[0]], [particleA.r[1]])
-    dotB.set_data([particleB.r[0]], [particleB.r[1]])
+    [dot.set_data([p.r[0]], [p.r[1]]) for dot, p in zip(dots, particles)]
 
-    if particleA.collide_detection(particleB):
-        u1 = particleA.v[0]
-        u2 = particleB.v[0]
-        m1 = particleA.m
-        m2 = particleB.m
+    if particles[0].collide_detection(particles[1]):
+        u = [p.v[0] for p in particles]
+        m = [p.m for p in particles]
         
         # Volledige elastische botsingsformule
-        particleA.v[0] = ((m1 - m2) / (m1 + m2)) * u1 + ((2 * m2) / (m1 + m2)) * u2
-        particleB.v[0] = ((2 * m1) / (m1 + m2)) * u1 + ((m2 - m1) / (m1 + m2)) * u2
+        for i, p in enumerate(particles):
+            j = [1,0][i]
+            p.v[0] = ((m[i] - m[j]) / sum(m)) * u[i] + ((2 * m[j]) / sum(m)) * u[j]
 
+    # Botsing met de wand
+    for p in particles:
+        for i in range(len(p.r)):
+            if p.r[i]*p.r[i] > 100:
+                p.v[i] = -p.v[i]
 
-    # botsing met de wand
-    if particleA.r[0]**2>100: 
-        particleA.v[0] = -particleA.v[0]
-    if particleA.r[1]**2>100: 
-        particleA.v[1] = -particleA.v[1]
-
-    dot.set_data([particleB.r[0]], [particleB.r[1]])
-    if particleB.r[0]**2>100: 
-        particleB.v[0] = -particleB.v[0]
-    if particleB.r[1]**2>100: 
-        particleB.v[1] = -particleB.v[1]
-
-    return dot, track_line
+    return [*dots, track_line]
 
 # Creeer animatie
 ani = FuncAnimation(fig, update, frames=range(num_steps), init_func=init, blit=True, interval=50)
@@ -1026,7 +1012,7 @@ Wat is de beperkende factor in ons script om het aantal botsingen als functie va
 ```
 
 ```{solution} ex-deeltjes-12
-Jouw antwoord
+De tijdstap dt. Anders zou je de code ook per botsing kunnen laten werken ipv per tijdsstap (elke stap de eerstvolgende botsing bepalen en daar naartoe gaan in de tijd. Dan heb je sowieso alle botsingen. Vervolgens kan je de animatie nog steeds laten runnen op tijd)
 ```
 
 
@@ -1036,7 +1022,7 @@ dt = 0.01          # time step
 num_steps = 6000   # total physics steps
 skip_frames = 10   # render 1 frame every 10 physics steps (600 rendered frames)
 m1 = 1.0
-m2 = 100e2
+m2 = 50
 
 particleA = ParticleClass(m=m1, v=[0, 0], r=[-4.0, 0.0], R=0.45)  
 particleB = ParticleClass(m=m2, v=[-1, 0], r=[-2.0, 0.0], R=0.45)  
@@ -1082,17 +1068,9 @@ def update(frame):
                 counter += 1
 
         # wall collision detection and response
-        if particleA.r[0]**2 > 100:
-            particleA.v[0] = -particleA.v[0]
+        if particleA.r[0] < -10:
+            particleA.v[0] *= -1
             counter += 1
-        if particleA.r[1]**2 > 100: 
-            particleA.v[1] = -particleA.v[1]
-            counter += 1
-
-        if particleB.r[0]**2 > 100: 
-            particleB.v[0] = -particleB.v[0]
-        if particleB.r[1]**2 > 100: 
-            particleB.v[1] = -particleB.v[1]
 
     dotA.set_data([particleA.r[0]], [particleA.r[1]])
     dotB.set_data([particleB.r[0]], [particleB.r[1]])
@@ -1114,27 +1092,13 @@ Pas de bovenstaande code aan zodat $m_1 = 1$ en $m_2 = 50$. Run de code en geef 
 
 
 ```python tags=["NB1_eindantwoord"]
-#num_botsingen = 314 met m = 10e4
+#m1 = 1
+#m2 = 1 geeft 3
+#m2 = 50 geeft 21
+#m2 = 100 geeft 31
+#m2 = 1e4 geeft 314
 ```
 
 ```{exercise}
 Klaar? Bekijk de twee versies, kies de beste en doe een `Pull Request` naar `Main`. Je partner reviewt de code, doet eventueel suggesties. Je partner is ook degene die uiteindelijke  de Pull Request goed keurt.
-```
-
-```python
-
-```
-
-```python
-import os
-print(os.listdir())
-```
-
-```python
-import sys, os
-print(sys.executable)
-```
-
-```python
-
 ```
