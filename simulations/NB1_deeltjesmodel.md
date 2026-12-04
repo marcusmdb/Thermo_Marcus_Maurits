@@ -876,7 +876,7 @@ Nu je een beetje weet hoe een numeriek model werkt, hoe je boundaries kunt opgev
 
 3. Gedaan
 
-4.  
+4. Gedaan met lijsten
 ```
 
 ```python tags=["NB1_botsingsvoorwaarde"]
@@ -1022,7 +1022,7 @@ dt = 0.01          # time step
 num_steps = 6000   # total physics steps
 skip_frames = 10   # render 1 frame every 10 physics steps (600 rendered frames)
 m1 = 1.0
-m2 = 50
+m2 = 1
 
 particleA = ParticleClass(m=m1, v=[0, 0], r=[-4.0, 0.0], R=0.45)  
 particleB = ParticleClass(m=m2, v=[-1, 0], r=[-2.0, 0.0], R=0.45)  
